@@ -1,10 +1,11 @@
+import { pinyin } from "pinyin-pro";
 import { defineConfig } from "tinacms";
 
 const branch =
   process.env.GITHUB_BRANCH ||
   process.env.VERCEL_GIT_COMMIT_REF ||
   process.env.HEAD ||
-  "main";
+  "master";
 
 export default defineConfig({
   branch,
@@ -14,11 +15,11 @@ export default defineConfig({
 
   build: {
     outputFolder: "admin",
-    publicFolder: "public",
+    publicFolder: ".local-cms",
   },
   media: {
     tina: {
-      mediaRoot: "",
+      mediaRoot: "uploads",
       publicFolder: "public",
     },
     accept: [
@@ -38,9 +39,7 @@ export default defineConfig({
         path: "src/content/posts",
         format: "md",
         ui: {
-          router: ({ document }) => {
-            return `/posts/${document._sys.filename.replace(/\.(md|mdx)$/, "")}`;
-          },
+          defaultItem: () => ({ published: new Date().toISOString(), lang: "zh_CN", draft: false }),
           filename: {
             slugify: (values) => {
               const title = values?.title?.trim();
@@ -48,7 +47,7 @@ export default defineConfig({
                 const timestamp = Date.now().toString(36);
                 return `untitled-${timestamp}`;
               }
-              const slug = title.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-").replace(/^-|-$/g, "");
+              const slug = pinyin(title, { toneType: "none", separator: "-", nonZh: "consecutive" }).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
               return slug || `untitled-${Date.now().toString(36)}`;
             },
           },
@@ -60,7 +59,6 @@ export default defineConfig({
             label: "标题",
             isTitle: true,
             required: true,
-            defaultValue: "untitled",
           },
           {
             type: "datetime",
@@ -71,7 +69,6 @@ export default defineConfig({
               dateFormat: "YYYY-MM-DD",
               timeFormat: false,
             },
-            defaultValue: "1970-01-01",
           },
           {
             type: "datetime",
@@ -170,6 +167,16 @@ export default defineConfig({
             },
           },
           {
+            type: "string",
+            name: "series",
+            label: "系列",
+          },
+          {
+            type: "number",
+            name: "seriesOrder",
+            label: "系列顺序",
+          },
+          {
             type: "rich-text",
             name: "body",
             label: "正文",
@@ -184,12 +191,9 @@ export default defineConfig({
         name: "postMdx",
         label: "文章 (MDX)",
         path: "src/content/posts",
-        match: "**/*.mdx",
         format: "mdx",
         ui: {
-          router: ({ document }) => {
-            return `/posts/${document._sys.filename.replace(/\.(md|mdx)$/, "")}`;
-          },
+          defaultItem: () => ({ published: new Date().toISOString(), lang: "zh_CN", draft: false }),
           filename: {
             slugify: (values) => {
               const title = values?.title?.trim();
@@ -197,7 +201,7 @@ export default defineConfig({
                 const timestamp = Date.now().toString(36);
                 return `untitled-${timestamp}`;
               }
-              const slug = title.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]+/g, "-").replace(/^-|-$/g, "");
+              const slug = pinyin(title, { toneType: "none", separator: "-", nonZh: "consecutive" }).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
               return slug || `untitled-${Date.now().toString(36)}`;
             },
           },
@@ -209,7 +213,6 @@ export default defineConfig({
             label: "标题",
             isTitle: true,
             required: true,
-            defaultValue: "untitled",
           },
           {
             type: "datetime",
@@ -220,7 +223,6 @@ export default defineConfig({
               dateFormat: "YYYY-MM-DD",
               timeFormat: false,
             },
-            defaultValue: "1970-01-01",
           },
           {
             type: "datetime",
@@ -271,6 +273,16 @@ export default defineConfig({
             },
           },
           {
+            type: "string",
+            name: "series",
+            label: "系列",
+          },
+          {
+            type: "number",
+            name: "seriesOrder",
+            label: "系列顺序",
+          },
+          {
             type: "rich-text",
             name: "body",
             label: "正文",
@@ -287,12 +299,6 @@ export default defineConfig({
         path: "src/content/spec",
         format: "md",
         ui: {
-          router: ({ document }) => {
-            const filename = document._sys.filename.replace(/\.(md|mdx)$/, "");
-            if (filename === "about") return "/about";
-            if (filename === "guestbook") return "/guestbook";
-            return `/${filename}`;
-          },
         },
         fields: [
           {
@@ -319,14 +325,8 @@ export default defineConfig({
         name: "specMdx",
         label: "特殊页面 (MDX)",
         path: "src/content/spec",
-        match: "**/*.mdx",
         format: "mdx",
         ui: {
-          router: ({ document }) => {
-            const filename = document._sys.filename.replace(/\.(md|mdx)$/, "");
-            if (filename === "friends") return "/friends";
-            return `/${filename}`;
-          },
         },
         fields: [
           {

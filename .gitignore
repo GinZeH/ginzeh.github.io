@@ -54,3 +54,4 @@ package/
 known_hosts
 .env.*
 
+.local-cms/
