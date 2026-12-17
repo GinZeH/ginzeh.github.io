@@ -1,3 +1,4 @@
+import { MarkdownField } from "./MarkdownField";
 import { pinyin } from "pinyin-pro";
 import { defineConfig } from "tinacms";
 
@@ -177,13 +178,11 @@ export default defineConfig({
             label: "系列顺序",
           },
           {
-            type: "rich-text",
+            type: "string",
             name: "body",
             label: "正文",
             isBody: true,
-            ui: {
-              visualSelector: true,
-            },
+            ui: { component: MarkdownField },
           },
         ],
       },
@@ -283,13 +282,11 @@ export default defineConfig({
             label: "系列顺序",
           },
           {
-            type: "rich-text",
+            type: "string",
             name: "body",
             label: "正文",
             isBody: true,
-            ui: {
-              visualSelector: true,
-            },
+            ui: { component: MarkdownField },
           },
         ],
       },
@@ -314,10 +311,11 @@ export default defineConfig({
             label: "描述",
           },
           {
-            type: "rich-text",
+            type: "string",
             name: "body",
             label: "内容",
             isBody: true,
+            ui: { component: MarkdownField },
           },
         ],
       },
@@ -342,10 +340,11 @@ export default defineConfig({
             label: "描述",
           },
           {
-            type: "rich-text",
+            type: "string",
             name: "body",
             label: "内容",
             isBody: true,
+            ui: { component: MarkdownField },
           },
         ],
       },

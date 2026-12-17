@@ -8,6 +8,16 @@ const origin = "http://" + host
 const local = ".local-cms"
 fs.mkdirSync(local, {recursive:true})
 fs.mkdirSync("public/uploads", {recursive:true})
+const markdownAssets = [
+ "node_modules/codemirror/lib/codemirror.css","scripts/markdown.css",
+ "node_modules/codemirror/lib/codemirror.js","node_modules/codemirror/mode/xml/xml.js",
+ "node_modules/codemirror/mode/meta.js","node_modules/codemirror/mode/markdown/markdown.js",
+ "node_modules/codemirror/addon/mode/overlay.js","node_modules/codemirror/mode/gfm/gfm.js",
+ "node_modules/marked/lib/marked.umd.js","node_modules/dompurify/dist/purify.min.js"
+]
+const tags=markdownAssets.map(file=>file.endsWith(".css")
+ ? '<link rel="stylesheet" href="/'+file+'">'
+ : '<script src="/'+file+'"></script>').join("")
 let tina
 let job = {running:false, log:""}
 const server = http.createServer((req,res) => {
@@ -34,7 +44,8 @@ const server = http.createServer((req,res) => {
   if(req.method!=="GET") return send(405,"")
   if(route==="/status") return send(200,JSON.stringify(job),"application/json")
   if(route==="/") return send(200,fs.readFileSync("scripts/editor.html"),"text/html; charset=utf-8")
-  if(route==="/admin/index.html") return send(200,fs.readFileSync(local+route),"text/html; charset=utf-8")
+  if(markdownAssets.includes(route.slice(1))) return send(200,fs.readFileSync(route.slice(1)),route.endsWith(".css")?"text/css":"text/javascript")
+  if(route==="/admin/index.html") return send(200,fs.readFileSync(local+route,"utf8").replace("</head>",tags+"</head>"),"text/html; charset=utf-8")
   if(route.startsWith("/uploads/")||route.startsWith("/assets/")){
     let file
     try {file=path.resolve("public","."+decodeURIComponent(route))}catch{return send(400,"")}

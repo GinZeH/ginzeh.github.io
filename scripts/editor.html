@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f8fc;color:#162544;font:14px/1.5 "Microsoft YaHei",sans-serif;display:flex;height:100dvh;flex-direction:column}header{display:flex;align-items:center;gap:18px;padding:13px 22px;border-bottom:1px solid #dce3ee;background:white;flex-wrap:wrap}strong{font-size:16px}small{color:#60718b}a,button{color:#2953ad;font:inherit;text-decoration:none;cursor:pointer}button{background:none;border:0}#publish{background:#214ab3;color:white;padding:10px 20px;border-radius:8px;font-weight:bold}#publish:disabled{background:#7990be}#state{margin-left:auto;color:#51617b}iframe{width:100%;flex:1;border:0}pre{position:fixed;right:16px;top:62px;max-width:95vw;width:700px;max-height:60vh;overflow:auto;background:#162544;color:#e0edff;padding:20px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 8px 30px #13274830}#state[data-ok=true]{color:#10734b}#state[data-ok=false]{color:#af322b}
 </style>
-<header><strong>阿泽的开发随笔</strong><small>本地写作台</small><a href="https://azeta.top" target="_blank" rel="noopener">查看网站 ↗</a><span id="state">先保存，再发布。草稿源码也会公开备份。</span><button id="details">发布日志</button><button id="publish">发布并备份</button></header>
+<header><strong>阿泽的开发随笔</strong><small>本地写作台</small><a href="https://azeta.top" target="_blank" rel="noopener">查看网站 ↗</a><a href="http://127.0.0.1:18091/" target="_blank" rel="noopener" title="请先双击打开管理隧道.cmd">访问统计 ↗</a><a href="http://127.0.0.1:18091/requests.html" target="_blank" rel="noopener" title="包含静态资源及错误">请求与错误 ↗</a><span id="state">先保存，再发布。草稿源码也会公开备份。</span><button id="details">发布日志</button><button id="publish">发布并备份</button></header>
 <iframe title="TinaCMS" src="/admin/index.html#/collections/post"></iframe>
 <pre hidden id="log"></pre>
 <script>

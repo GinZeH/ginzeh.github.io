@@ -417,12 +417,21 @@ importers:
       '@tinacms/cli':
         specifier: 2.5.1
         version: 2.5.1(@codemirror/language@6.0.0)(@types/node@26.4.1)(abstract-level@1.0.4)(immer@10.2.0)(lightningcss@1.33.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@2.80.0)(scheduler@0.28.0)(slate-dom@0.114.0(slate@0.114.0))(slate@0.114.0)(stylus@0.64.0(supports-color@10.2.2))(supports-color@10.2.2)(terser@5.50.0)(tsx@4.23.15)(use-sync-external-store@1.7.0(react@18.3.1))(yaml@2.9.1)
+      '@types/codemirror':
+        specifier: 5.60.18
+        version: 5.60.18
       '@types/qrcode':
         specifier: ^1.5.6
         version: 1.5.6
       '@types/sanitize-html':
         specifier: ^2.16.2
         version: 2.16.2
+      codemirror:
+        specifier: 5.65.21
+        version: 5.65.21
+      dompurify:
+        specifier: 3.5.1
+        version: 3.5.1
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -435,6 +444,9 @@ importers:
       postcss-nesting:
         specifier: ^14.0.3
         version: 14.0.3(postcss@8.5.33)
+      react:
+        specifier: 18.3.1
+        version: 18.3.1
       rehype-callouts:
         specifier: ^2.2.0
         version: 2.2.0
