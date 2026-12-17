@@ -1,105 +1,133 @@
-import type { BackgroundWallpaperConfig } from "@/types/config";
-import bannerSettings from "../content/banner-settings/banner.json";
-import wallpaperSettings from "../content/wallpaper-settings/wallpaper.json";
-
-const customBg = bannerSettings.customBackground;
+import wallpaper from "../content/wallpaper-settings/wallpaper.json";
+import banner from "../content/banner-settings/banner.json";
+import type { BackgroundWallpaperConfig } from "@/types/backgroundWallpaper";
 
 export const backgroundWallpaper: BackgroundWallpaperConfig = {
-	mode: (wallpaperSettings.mode as "banner" | "fullscreen" | "overlay" | "none") ?? "banner",
-	switchable: wallpaperSettings.switchable ?? true,
-	src: customBg ? {
-		desktop: [customBg],
-		mobile: [customBg],
-	} : {
-		desktop: wallpaperSettings.desktopWallpapers ?? [
-			"assets/images/DesktopWallpaper/d1.avif",
-			"assets/images/DesktopWallpaper/d2.avif",
-			"assets/images/DesktopWallpaper/d3.avif",
-			"assets/images/DesktopWallpaper/d4.avif",
-			"assets/images/DesktopWallpaper/d5.avif",
-			"assets/images/DesktopWallpaper/d6.avif",
-		],
-		mobile: wallpaperSettings.mobileWallpapers ?? [
-			"assets/images/MobileWallpaper/m1.avif",
-			"assets/images/MobileWallpaper/m2.avif",
-			"assets/images/MobileWallpaper/m3.avif",
-			"assets/images/MobileWallpaper/m4.avif",
-			"assets/images/MobileWallpaper/m5.avif",
-			"assets/images/MobileWallpaper/m6.avif",
-		],
+	// 壁纸模式："banner" 横幅壁纸，"fullscreen" 全屏壁纸，"overlay" 覆盖透明，"none" 纯色背景无壁纸
+	mode: wallpaper.mode as BackgroundWallpaperConfig["mode"],
+	// 是否启用背景视频播放，配置后将在导航栏显示视频播放按钮
+	playerEnable: false,
+	src: {
+		desktop: banner.customBackground || wallpaper.desktopWallpapers,
+		mobile: banner.customBackground || wallpaper.mobileWallpapers,
+		playerUrl: "",
 	},
+	// 横幅壁纸和全屏壁纸共享配置
 	common: {
-		dimOpacity: wallpaperSettings.dimOpacity ?? 0.2,
+		// 壁纸遮罩暗度，让横幅文字显示更清晰，0-1之间，值越大越暗
+		dimOpacity: 0.2,
+		// 多视频播放模式："order" 顺序循环，"random" 随机切换（仅当 playerUrl 为数组时生效）
+		playerMode: "random",
+		// 主页横幅文字
 		homeText: {
+			// 是否启用主页横幅文字
 			enable: true,
-			switchable: true,
-			title: bannerSettings.title ?? "Lovely firefly!",
-			titleSize: bannerSettings.titleSize ?? "3.8rem",
-			subtitle: bannerSettings.subtitle ?? [
-				"In Reddened Chrysalis, I Once Rest",
-				"From Shattered Sky, I Free Fall",
-				"Amidst Silenced Stars, I Deep Sleep",
-				"Upon Lighted Fyrefly, I Soon Gaze",
-				"From Undreamt Night, I Thence Shine",
-				"In Finalized Morrow, I Full Bloom",
-			],
-			subtitleSize: bannerSettings.subtitleSize ?? "1.5rem",
+			// 主页横幅主标题
+			title: banner.title,
+			titleSize: banner.titleSize,
+			subtitle: banner.subtitle,
+			subtitleSize: banner.subtitleSize,
 			typewriter: {
-				enable: bannerSettings.typewriterEnable ?? true,
-				speed: bannerSettings.typewriterSpeed ?? 100,
-				deleteSpeed: bannerSettings.typewriterDeleteSpeed ?? 50,
-				pauseTime: bannerSettings.typewriterPauseTime ?? 2000,
+				// 是否启用打字机效果
+				// 打字机开启 → 循环显示所有副标题
+				// 打字机关闭 → 每次刷新随机显示一条副标题
+				enable: true,
+				// 打字速度（毫秒）
+				speed: banner.typewriterSpeed,
+				// 删除速度（毫秒）
+				deleteSpeed: banner.typewriterDeleteSpeed,
+				// 完全显示后的暂停时间（毫秒）
+				pauseTime: banner.typewriterPauseTime,
 			},
+			// 是否显示标题下方的链接图标
+			linksEnable: false,
+			links: [],
 		},
-		navbar: {
-			transparentMode: "semi",
-			enableBlur: true,
-			blur: 5,
+		// 壁纸轮播配置，横幅壁纸和全屏壁纸共享，仅在配置多张图片时生效
+		carousel: {
+			// 是否启用壁纸轮播；关闭时保持每次刷新随机显示一张
+			enable: false,
+			// 轮播切换间隔（毫秒）
+			interval: 5000,
+			// 过渡效果: 'fade' 渐变 | 'zoom' 缩放 | 'slide' 滑动 | 'kenburns' 旋转木马
+			transitionEffect: "zoom",
 		},
+		// 水波纹动画效果配置，开启会影响页面性能，增加内存占用，请根据自己的喜好开启
 		waves: {
 			enable: {
-				desktop: wallpaperSettings.wavesDesktop ?? true,
-				mobile: wallpaperSettings.wavesMobile ?? true,
+				// 桌面端是否启用水波纹动画效果
+				desktop: true,
+				// 移动端是否启用水波纹动画效果
+				mobile: true,
 			},
-			switchable: wallpaperSettings.wavesSwitchable ?? true,
 		},
+		// 渐变过渡效果配置，当水波纹关闭时自动启用，提供壁纸底部到背景色的平滑过渡
 		gradient: {
 			enable: {
-				desktop: wallpaperSettings.gradientDesktop ?? true,
-				mobile: wallpaperSettings.gradientMobile ?? true,
+				// 桌面端是否启用渐变过渡
+				desktop: true,
+				// 移动端是否启用渐变过渡
+				mobile: true,
 			},
-			height: wallpaperSettings.gradientHeight ?? "15vh",
-			switchable: wallpaperSettings.gradientSwitchable ?? true,
+			// 渐变高度
+			height: "10%",
 		},
 	},
+	// Banner模式特有配置
 	banner: {
+		// 图片位置
+		// 支持所有CSS object-position值，如: 'top', 'center', 'bottom', 'left top', 'right bottom', '25% 75%', '10px 20px'..
+		// 如果不知道怎么配置百分百之类的配置，推荐直接使用：'center'居中，'top'顶部居中，'bottom' 底部居中，'left'左侧居中，'right'右侧居中
 		position: "0% 20%",
-		carousel: {
-			enable: wallpaperSettings.carouselEnable ?? false,
-			interval: wallpaperSettings.carouselInterval ?? 5000,
-			switchable: wallpaperSettings.carouselSwitchable ?? false,
+		// 文章横幅信息："description" 显示描述，"meta" 显示日期、字数和阅读时长
+		postInfo: {
+			mode: "description",
+		},
+		// 导航栏配置
+		navbar: {
+			// 导航栏透明模式："semi" 半透明，"semifull" 动态透明，"none" 纯色不透明
+			transparentMode: "semi",
+			// 毛玻璃模糊度，0 即关闭导航栏的毛玻璃
+			// 注意：导航栏子菜单与浮动面板始终保留毛玻璃，模糊度跟随此项但有最小值
+			blur: 5,
 		},
 	},
+	// 覆盖透明覆盖模式特有配置
 	overlay: {
-		switchable: {
-			opacity: true,
-			blur: true,
-			cardOpacity: true,
-		},
+		// 层级，确保壁纸在背景层
 		zIndex: -1,
-		opacity: wallpaperSettings.opacity ?? 0.8,
-		blur: wallpaperSettings.blur ?? 10,
-		cardOpacity: wallpaperSettings.cardOpacity ?? 0.5,
+		// 壁纸透明度
+		opacity: 0.8,
+		// 背景模糊度
+		blur: 10,
+		// 卡片透明度，0-1之间，值越小越透明
+		cardOpacity: wallpaper.cardOpacity,
 	},
+	// 全屏壁纸模式特有配置
+	// 壁纸模糊度(blur)、卡片透明度(cardOpacity)、层级(zIndex) 复用上方 overlay 模式的配置；
+	// 背景透明度(opacity)不适用（全屏壁纸不透明）；导航栏透明模式由 fullscreen.navbar.transparentMode 控制，脱离 banner 的 navbar 配置
 	fullscreen: {
+		// 布局模式："classic" 经典文档流全屏壁纸，"hero" 固定全屏首屏壁纸
+		layout: "classic",
+		// 图片位置
 		position: "center",
+		// 全屏壁纸模式的导航栏配置
+		navbar: {
+			// 导航栏透明模式："semi" 半透明，"semifull" 动态透明（仅首页顶部透明、下滑玻璃化；非首页均跟卡片半透明）
+			transparentMode: "semi",
+			// 导航栏毛玻璃模糊度，0 即关闭（玻璃态生效）
+			blur: 5,
+		},
+		// 首页下滑时壁纸模糊渐变开关（从 0 渐变为 overlay.blur 的最大模糊）
+		// 关闭后该设备上全屏壁纸保持清晰（首页与非首页都不模糊），设置面板的模糊度滑块也会隐藏
+		blurRamp: {
+			enable: {
+				// 桌面端是否启用模糊渐变
+				desktop: true,
+				// 移动端是否启用模糊渐变
+				mobile: true,
+			},
+		},
 	},
 };
 
-export const userPermissions = {
-	allowUserChangeTheme: wallpaperSettings.allowUserChangeTheme ?? true,
-	allowUserChangeWallpaper: wallpaperSettings.allowUserChangeWallpaper ?? true,
-	allowUserChangeMode: wallpaperSettings.allowUserChangeMode ?? true,
-	allowUserChangeLayout: wallpaperSettings.allowUserChangeLayout ?? true,
-	allowUserChangeEffects: wallpaperSettings.allowUserChangeEffects ?? true,
-};

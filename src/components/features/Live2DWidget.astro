@@ -1,4 +1,5 @@
 ---
+import pio from "@/content/pio-settings/pio.json";
 import { url } from "@/utils/url-utils";
 
 interface MenuItem {
@@ -10,23 +11,44 @@ interface MenuItem {
 interface Props {
 	config: {
 		enable: boolean;
-		model: { path: string } | { path: string }[];
+		model:
+			| {
+					path: string;
+					volume?: number;
+					scale?: number;
+					x?: number;
+					y?: number;
+			  }
+			| {
+					path: string;
+					volume?: number;
+					scale?: number;
+					x?: number;
+					y?: number;
+			  }[];
 		position?: "bottom-left" | "bottom-right";
 		size?: number | { width: number; height: number };
 		primaryColor?: string;
 		transitionDuration?: number;
 		transitionType?: "slide" | "fade";
-		githubLink?: string;
 		menus?: {
 			items?: MenuItem[];
 			extraItems?: MenuItem[];
 			align?: "left" | "right";
 		};
 		tips?: {
+			enable?: boolean;
 			welcomeMessage?: string[];
 			messages?: string[];
 			duration?: number;
 			interval?: number;
+			offset?: { x?: number; y?: number };
+			typing?: {
+				param?: string;
+				speed?: number;
+				minValue?: number;
+				maxValue?: number;
+			};
 		};
 		responsive?: {
 			hideOnMobile?: boolean;
@@ -39,8 +61,15 @@ const { config } = Astro.props;
 
 // 构建模型配置
 const models = Array.isArray(config.model) ? config.model : [config.model];
+const resolvePath = (p: string) => (/^https?:\/\//.test(p) ? p : url(p));
+
 const modelConfigs = models.map((m) => ({
-	path: url(m.path),
+	path: resolvePath(m.path),
+	...(m.volume !== undefined && { volume: m.volume }),
+	...(m.scale !== undefined && { scale: m.scale }),
+	...((m.x !== undefined || m.y !== undefined) && {
+		offset: [m.x ?? 0, m.y ?? 0],
+	}),
 }));
 
 // 序列化菜单配置（只保留 icon, label, action）
@@ -63,13 +92,13 @@ function serializeMenus(menus: Props["config"]["menus"]) {
 <div
 	id="l2d-widget-container"
 	style="position: fixed; z-index: 999;"
+	data-github-link={pio.live2dGithubLink}
 	data-models={JSON.stringify(modelConfigs)}
 	data-position={config.position || "bottom-left"}
 	data-size={JSON.stringify(config.size || 300)}
 	data-primary-color={config.primaryColor || ""}
 	data-transition-duration={config.transitionDuration?.toString() || ""}
 	data-transition-type={config.transitionType || ""}
-	data-github-link={config.githubLink || "https://github.com/GinZeH"}
 	data-menus={JSON.stringify(serializeMenus(config.menus))}
 	data-tips={JSON.stringify(config.tips || {})}
 	data-responsive={JSON.stringify(config.responsive || {})}
@@ -78,6 +107,42 @@ function serializeMenus(menus: Props["config"]["menus"]) {
 
 <script>
 	import { createWidget } from "l2d-widget";
+
+	// 修复 l2d-widget 气泡 不会自动换行
+	// l2d-widget 使用行内样式，CSS 无法覆盖，需用 JS 修改
+	function patchTipBubble(el: HTMLElement) {
+		if (el.style.whiteSpace === "nowrap") {
+			el.style.whiteSpace = "normal";
+			el.style.width = "190px";
+		}
+	}
+
+	const tipObserver = new MutationObserver((mutations) => {
+		for (const m of mutations) {
+			for (const node of m.addedNodes) {
+				if (node instanceof HTMLElement) {
+					if (node.style.whiteSpace === "nowrap") patchTipBubble(node);
+					node.querySelectorAll<HTMLElement>('*').forEach(patchTipBubble);
+				}
+			}
+		}
+	});
+	tipObserver.observe(document.body, { childList: true, subtree: true });
+
+	// 菜单动作映射
+	let currentModelIndex = 0;
+	const menuActions: Record<string, (widget: any) => void> = {
+		home: () => (window.location.href = "/"),
+		scrollToTop: () => window.scrollTo({ top: 0, behavior: "smooth" }),
+		sleep: (widget) => widget.sleep(),
+		github: () => window.open(document.getElementById("l2d-widget-container")?.dataset.githubLink, "_blank"),
+		switchModel: (widget) => {
+			const container = document.getElementById("l2d-widget-container");
+			const models = JSON.parse(container?.dataset.models || "[]");
+			currentModelIndex = (currentModelIndex + 1) % models.length;
+			widget.switchModel(currentModelIndex);
+		},
+	};
 
 	function initWidget() {
 		const container = document.getElementById("l2d-widget-container");
@@ -92,18 +157,9 @@ function serializeMenus(menus: Props["config"]["menus"]) {
 				? parseInt(container.dataset.transitionDuration)
 				: undefined;
 			const transitionType = container.dataset.transitionType || undefined;
-			const githubLink = container.dataset.githubLink || "https://github.com/GinZeH";
 			const menus = JSON.parse(container.dataset.menus || "{}");
 			const tips = JSON.parse(container.dataset.tips || "{}");
 			const responsive = JSON.parse(container.dataset.responsive || "{}");
-
-			// 菜单动作映射 - 使用配置中的 GitHub 链接
-			const menuActions: Record<string, (widget: any) => void> = {
-				home: () => (window.location.href = "/"),
-				scrollToTop: () => window.scrollTo({ top: 0, behavior: "smooth" }),
-				sleep: (widget) => widget.sleep(),
-				github: () => window.open(githubLink, "_blank"),
-			};
 
 			// 响应式检查：移动端隐藏
 			if (responsive.hideOnMobile) {
@@ -152,14 +208,22 @@ function serializeMenus(menus: Props["config"]["menus"]) {
 			}
 
 			// 提示配置
-			if (tips && (tips.welcomeMessage || tips.messages)) {
-				if (!Array.isArray(options.model)) {
-					options.model.tips = {
-						welcomeMessage: tips.welcomeMessage,
-						messages: tips.messages,
-						duration: tips.duration,
-						interval: tips.interval,
-					};
+			if (tips) {
+				const tipsConfig = tips.enable === false ? false : {
+					...(tips.welcomeMessage && { welcomeMessage: tips.welcomeMessage }),
+					...(tips.messages && { messages: tips.messages }),
+					...(tips.duration !== undefined && { duration: tips.duration }),
+					...(tips.interval !== undefined && { interval: tips.interval }),
+					...(tips.offset && { offset: tips.offset }),
+					...(tips.typing && { typing: tips.typing }),
+				};
+				
+				if (tipsConfig === false || Object.keys(tipsConfig).length > 0) {
+					if (Array.isArray(options.model)) {
+						options.model.forEach((m: any) => m.tips = tipsConfig);
+					} else {
+						options.model.tips = tipsConfig;
+					}
 				}
 			}
 

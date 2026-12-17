@@ -1,4 +1,4 @@
-import type { AnnouncementConfig } from "../types/config";
+import type { AnnouncementConfig } from "../types/announcementConfig";
 import announcementSettings from "../content/announcement-settings/announcement.json";
 
 export const announcementConfig: AnnouncementConfig = {

@@ -1,4 +1,4 @@
-import type { FriendLink, FriendsPageConfig } from "../types/config";
+import type { FriendLink, FriendsPageConfig } from "../types/friendsConfig";
 import friendsData from "../content/friends-settings/friends.json";
 
 export const friendsPageConfig: FriendsPageConfig = {

@@ -1,10 +1,10 @@
-import type { ProfileConfig } from "../types/config";
+import type { ProfileConfig } from "../types/profileConfig";
 import rawProfileSettings from "../content/profile-settings/profile.json";
 
 const profileSettings = rawProfileSettings as ProfileConfig;
 
 export const profileConfig: ProfileConfig = {
-	avatar: profileSettings.avatar,
+	avatar: profileSettings.avatar || "assets/images/avatar.avif",
 	name: profileSettings.name,
 	bio: profileSettings.bio,
 	links: (profileSettings.links ?? []).map((link) => ({
