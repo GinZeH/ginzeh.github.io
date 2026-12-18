@@ -30,7 +30,7 @@
   "siteLang": "zh_CN",
   "siteStartDate": "2026-06-24",
   "timezone": "Asia/Shanghai",
-  "pageGallery": true,
+  "pageGallery": false,
   "pageSponsor": false,
   "googleAnalyticsId": "",
   "microsoftClarityId": "",
